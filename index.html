@@ -147,7 +147,7 @@ const remoteLang={python:'Python',c:'C',cpp:'C++',csharp:'C#'};
 let activeTab='html',toastTimer,compilerList=null;
 const $=id=>document.getElementById(id);
 function loadCode(){Object.keys(editors).forEach(key=>{editors[key].value=localStorage.getItem('webstudio_'+key)??defaults[key];});}
-function buildDocument(){const html=editors.html.value,css=editors.css.value,js=editors.js.value;const lt=String.fromCharCode(60),styleClose=lt+'/style',scriptClose=lt+'/script';const safeCss=css.split(styleClose).join(lt+'\\/style');const safeJs=js.split(scriptClose).join(lt+'\\/script');return '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>'+safeCss+'</style></head><body>'+html+'<script>'+safeJs+lt+'/script></body></html>';}
+function buildDocument(){const html=editors.html.value,css=editors.css.value,js=editors.js.value;const lt=String.fromCharCode(60),styleClose=lt+'/style',scriptClose=lt+'/script';const safeCss=css.split(styleClose).join(lt+'\\/style');const safeJs=js.split(scriptClose).join(lt+'\\/script');return '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">'+lt+'style>'+safeCss+lt+'/style></head><body>'+html+lt+'script>'+safeJs+lt+'/script></body></html>';}
 function runPreview(){$('preview').srcdoc=buildDocument();}
 function updateLineCount(){$('lineCount').textContent=editors[activeTab].value.split('\n').length.toLocaleString('fa-IR')+' خط';}
 function showToast(message){const t=$('toast');t.textContent=message;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2100);}
