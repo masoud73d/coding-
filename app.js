@@ -27,9 +27,48 @@ function setStatus(message,busy){$('statusText').textContent=message;$('statusDo
 function switchTab(tab){activeTab=tab;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));Object.entries(editors).forEach(([key,el])=>el.classList.toggle('active',key===tab));$('filename').textContent=names[tab];updateLineCount();const remote=isRemote(tab);document.querySelector('.workspace').classList.toggle('remote-mode',remote);$('previewArea').style.display=remote?'none':'block';$('runArea').classList.toggle('active',remote);$('resultTitle').textContent=remote?'خروجی اجرای برنامه':'پیش‌نمایش زنده';$('resultSubtitle').textContent=remote?'Online Compiler':'Live Preview';$('refreshBtn').textContent=remote?'پاک‌کردن خروجی':'↻ اجرای مجدد';$('runBtn').textContent=remote?'▶ اجرای '+labels[tab]:'▶ اجرای پیش‌نمایش';if(!remote)runPreview();else $('outputStatus').textContent='آماده اجرا';}
 async function getCompilers(){if(compilerList)return compilerList;const response=await fetch('https://wandbox.org/api/list.json',{cache:'no-store'});if(!response.ok)throw new Error('دریافت فهرست کامپایلرها ناموفق بود ('+response.status+')');compilerList=await response.json();return compilerList;}
 function normalizeLanguage(value){return String(value||'').toLowerCase().replace(/\s/g,'').replace(/sharp/g,'#');}
-function chooseCompiler(list,language){const wanted=normalizeLanguage(language);const aliases={python:['python'],java:['java'],c:['c'],'c++':['c++','cpp'],'c#':['c#','csharp']};const accepted=aliases[wanted]||[wanted];const matches=list.filter(item=>accepted.includes(normalizeLanguage(item.language)));if(!matches.length)return null;matches.sort((a,b)=>{const ah=/head|trunk|latest/i.test((a.name||'')+' '+(a.version||''))?1:0;const bh=/head|trunk|latest/i.test((b.name||'')+' '+(b.version||''))?1:0;return bh-ah;});return matches[0];}
+function chooseCompiler(list,language){const wanted=normalizeLanguage(language);const aliases={python:['python','python3'],java:['java'],c:['c'],'c++':['c++','cpp'],'c#':['c#','csharp']};const accepted=aliases[wanted]||[wanted];const matches=list.filter(item=>accepted.includes(normalizeLanguage(item.language)));if(!matches.length)return null;matches.sort((a,b)=>{const unstable=/head|trunk|latest|experimental|snapshot/i;const ar=unstable.test((a.name||'')+' '+(a.version||'')+' '+(a['display-name']||''))?1:0;const br=unstable.test((b.name||'')+' '+(b.version||'')+' '+(b['display-name']||''))?1:0;if(ar!==br)return ar-br;return String(b.version||'').localeCompare(String(a.version||''),undefined,{numeric:true,sensitivity:'base'});});return matches[0];}
 function responseText(data,keys){for(const key of keys){if(data&&data[key]!==undefined&&data[key]!==null&&String(data[key])!=='')return String(data[key]);}return '';}
-async function runRemote(){const tab=activeTab,language=remoteLang[tab],code=editors[tab].value;if(!code.trim()){showToast('ابتدا کد را وارد کنید');return;}$('runBtn').disabled=true;$('runBtn').textContent='در حال اجرا…';$('outputStatus').textContent='در حال اتصال و کامپایل…';$('output').classList.remove('error');$('output').textContent='درخواست به سرویس اجرا ارسال شد…';$('compileLog').style.display='none';setStatus('در حال اجرای '+language+'…',true);try{const list=await getCompilers(),compiler=chooseCompiler(list,language);if(!compiler)throw new Error('در حال حاضر کامپایلر '+language+' در سرویس اجرا پیدا نشد.');const response=await fetch('https://wandbox.org/api/compile.json',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({compiler:compiler.name,code:code,stdin:$('stdinInput').value})});if(!response.ok)throw new Error('سرویس اجرا پاسخ مناسبی نداد ('+response.status+'). کمی بعد دوباره امتحان کنید.');const data=await response.json();const stdout=responseText(data,['program_message','program_output']),stderr=responseText(data,['program_error']),compile=responseText(data,['compiler_message','compiler_output','compiler_error']),status=String(data.status??'');let output=stdout;if(stderr)output+=(output?'\n':'')+'[خطای زمان اجرا]\n'+stderr;if(!output)output=status==='0'?'برنامه با موفقیت اجرا شد، اما خروجی متنی ندارد.':'برنامه خروجی‌ای تولید نکرد.';$('output').textContent=output;$('output').classList.toggle('error',status!==''&&status!=='0');if(compile){$('compileLog').textContent=compile;$('compileLog').style.display='block';}$('outputStatus').textContent=status==='0'?'اجرا با موفقیت انجام شد':'پایان اجرا · کد وضعیت: '+status;setStatus(status==='0'?language+' با موفقیت اجرا شد':'اجرا پایان یافت؛ خروجی را بررسی کنید');}catch(error){$('output').textContent=error.message||'ارتباط با سرویس اجرا برقرار نشد.';$('output').classList.add('error');$('outputStatus').textContent='خطا در اجرا';setStatus('خطا در اتصال یا اجرای برنامه');}finally{$('runBtn').disabled=false;$('runBtn').textContent='▶ اجرای '+labels[activeTab];}}
+async function runRemote(){
+ const tab=activeTab,language=remoteLang[tab],code=editors[tab].value;
+ if(!code.trim()){showToast('ابتدا کد را وارد کنید');return;}
+ $('runBtn').disabled=true;$('runBtn').textContent='در حال اجرا…';
+ $('outputStatus').textContent='در حال اتصال و کامپایل…';$('output').classList.remove('error');
+ $('output').textContent='درخواست به سرویس اجرا ارسال شد…';$('compileLog').style.display='none';
+ setStatus('در حال اجرای '+language+'…',true);
+ try{
+  const list=await getCompilers(),compiler=chooseCompiler(list,language);
+  if(!compiler)throw new Error('کامپایلر '+language+' در فهرست سرویس پیدا نشد.');
+  const response=await fetch('https://wandbox.org/api/compile.json',{
+   method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+   cache:'no-store',body:JSON.stringify({compiler:compiler.name,code:code,stdin:$('stdinInput').value})
+  });
+  const raw=await response.text();
+  if(!response.ok)throw new Error('سرویس اجرا پاسخ '+response.status+' داد: '+raw.slice(0,700));
+  let data;try{data=JSON.parse(raw);}catch(parseError){throw new Error('پاسخ سرویس قابل خواندن نیست: '+raw.slice(0,700));}
+  const stdout=responseText(data,['program_output','program_message']);
+  const stderr=responseText(data,['program_error']);
+  const compile=responseText(data,['compiler_error','compiler_output','compiler_message']);
+  const status=data.status===undefined||data.status===null?'':String(data.status);
+  let output=stdout;
+  if(stderr)output+=(output?'\n':'')+'[خطای زمان اجرا]\n'+stderr;
+  if(!output&&compile)output='کامپایل برنامه با خطا روبه‌رو شد. جزئیات در بخش گزارش کامپایل آمده است.';
+  if(!output&&!compile)output=status==='0'?'برنامه با موفقیت اجرا شد، اما خروجی متنی ندارد.':'سرویس پاسخی بدون خروجی برگرداند. پاسخ خام: '+raw.slice(0,700);
+  $('output').textContent=output;
+  $('output').classList.toggle('error',status!==''&&status!=='0'||!!stderr||!!compile&&status!=='0');
+  if(compile){$('compileLog').textContent=compile;$('compileLog').style.display='block';}
+  const ok=status==='0';
+  $('outputStatus').textContent=ok?'اجرا با موفقیت انجام شد':'اجرا ناموفق بود · کد وضعیت: '+(status||'نامشخص');
+  setStatus(ok?language+' با موفقیت اجرا شد': 'خطا در اجرای '+language);
+ }catch(error){
+  $('output').textContent=error.message||'ارتباط با سرویس اجرا برقرار نشد.';
+  $('output').classList.add('error');$('outputStatus').textContent='خطا در اجرا';
+  setStatus('خطا در اتصال یا اجرای برنامه');
+ }finally{
+  $('runBtn').disabled=false;
+  $('runBtn').textContent='▶ اجرای '+labels[activeTab];
+ }
+}
 function runCurrent(){if(isRemote(activeTab))runRemote();else{runPreview();showToast('پیش‌نمایش به‌روزرسانی شد');setStatus('پیش‌نمایش آماده است');}}
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>switchTab(btn.dataset.tab)));
 Object.entries(editors).forEach(([key,el])=>{el.addEventListener('input',()=>{localStorage.setItem('webstudio_'+key,el.value);if(key===activeTab){updateLineCount();if(!isRemote(key))runPreview();}});el.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const a=el.selectionStart,b=el.selectionEnd;el.setRangeText('  ',a,b,'end');el.dispatchEvent(new Event('input'));}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runCurrent();}});});
