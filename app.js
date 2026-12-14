@@ -3,7 +3,7 @@ const defaults = {
   "css": "* { box-sizing:border-box; }\nbody { margin:0; min-height:100vh; display:grid; place-items:center; font-family:Tahoma,sans-serif; background:linear-gradient(135deg,#eef3ff,#e8fbf8); color:#17233c; direction:rtl; text-align:center; }\n.welcome { width:min(90%,560px); padding:48px 28px; border-radius:28px; background:white; box-shadow:0 20px 60px #253c6820; }\n.badge { display:inline-block; padding:7px 13px; border-radius:30px; color:#4268c5; background:#edf2ff; font-size:12px; }\nh1 { margin:22px 0 12px; }\np { color:#71809a; line-height:2; }\nbutton { border:0; border-radius:14px; padding:13px 25px; margin-top:15px; color:white; background:#547de5; font-size:15px; cursor:pointer; }\n.hint { margin-top:28px; color:#99a4b8; font-size:11px; line-height:2; }",
   "js": "document.getElementById('helloBtn').addEventListener('click', () => {\n  alert('عالیه! حالا کدها را تغییر بده و نتیجه را ببین.');\n});",
   "python": "name = input(\"نام شما چیست؟ \")\nprint(f\"سلام {name}! به دنیای پایتون خوش آمدی.\")",
-  "java": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello from Java!\");\n    }\n}",
+  "java": "class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello from Java!\");\n    }\n}",
   "c": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello from C!\\n\");\n    return 0;\n}",
   "cpp": "#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"Hello from C++!\" << endl;\n    return 0;\n}",
   "csharp": "using System;\n\nclass Program {\n    static void Main() {\n        Console.WriteLine(\"Hello from C#!\");\n    }\n}"
@@ -41,7 +41,7 @@ async function runRemote(){
   if(!compiler)throw new Error('کامپایلر '+language+' در فهرست سرویس پیدا نشد.');
   const response=await fetch('https://wandbox.org/api/compile.json',{
    method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-   cache:'no-store',body:JSON.stringify({compiler:compiler.name,code:tab==='java'?code.replace(/(^|\\n)\\s*public\\s+(?=(?:(?:abstract|final|sealed)\\s+)?(?:class|interface|enum|record)\\s+)/g,'$1'):code,stdin:$('stdinInput').value})
+   cache:'no-store',body:JSON.stringify({compiler:compiler.name,code:tab==='java'?code.replace(/(^|\n)\s*public\s+(?=(?:(?:abstract|final|sealed)\s+)?(?:class|interface|enum|record)\s+)/g,'$1'):code,stdin:$('stdinInput').value})
   });
   const raw=await response.text();
   if(!response.ok)throw new Error('سرویس اجرا پاسخ '+response.status+' داد: '+raw.slice(0,700));
