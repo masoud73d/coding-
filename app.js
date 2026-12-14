@@ -6,15 +6,14 @@ const defaults = {
   "java": "class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello from Java!\");\n    }\n}",
   "c": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Hello from C!\\n\");\n    return 0;\n}",
   "cpp": "#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"Hello from C++!\" << endl;\n    return 0;\n}",
-  "csharp": "using System;\n\nclass Program {\n    static void Main() {\n        Console.WriteLine(\"سلام! برنامه C# با موفقیت اجرا شد.\");\n        Console.WriteLine(\"محیط کدنویسی آماده است.\");\n    }\n}"
 };
 const editors = {
  html:document.getElementById('htmlEditor'), css:document.getElementById('cssEditor'), js:document.getElementById('jsEditor'),
- python:document.getElementById('pythonEditor'), java:document.getElementById('javaEditor'), c:document.getElementById('cEditor'), cpp:document.getElementById('cppEditor'), csharp:document.getElementById('csharpEditor')
+ python:document.getElementById('pythonEditor'), java:document.getElementById('javaEditor'), c:document.getElementById('cEditor'), cpp:document.getElementById('cppEditor')
 };
-const names={html:'index.html',css:'style.css',js:'script.js',python:'main.py',java:'Main.java',c:'main.c',cpp:'main.cpp',csharp:'Program.cs'};
-const labels={html:'HTML',css:'CSS',js:'JavaScript',python:'Python',java:'Java',c:'C',cpp:'C++',csharp:'C#'};
-const remoteLang={python:'Python',java:'Java',c:'C',cpp:'C++',csharp:'C#'};
+const names={html:'index.html',css:'style.css',js:'script.js',python:'main.py',java:'Main.java',c:'main.c',cpp:'main.cpp'};
+const labels={html:'HTML',css:'CSS',js:'JavaScript',python:'Python',java:'Java',c:'C',cpp:'C++'};
+const remoteLang={python:'Python',java:'Java',c:'C',cpp:'C++'};
 let activeTab='html',toastTimer,compilerList=null;
 const $=id=>document.getElementById(id);
 function loadCode(){Object.keys(editors).forEach(key=>{editors[key].value=localStorage.getItem('webstudio_'+key)??defaults[key];});}
@@ -27,7 +26,7 @@ function setStatus(message,busy){$('statusText').textContent=message;$('statusDo
 function switchTab(tab){activeTab=tab;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));Object.entries(editors).forEach(([key,el])=>el.classList.toggle('active',key===tab));$('filename').textContent=names[tab];updateLineCount();const remote=isRemote(tab);document.querySelector('.workspace').classList.toggle('remote-mode',remote);$('previewArea').style.display=remote?'none':'block';$('runArea').classList.toggle('active',remote);$('resultTitle').textContent=remote?'خروجی اجرای برنامه':'پیش‌نمایش زنده';$('resultSubtitle').textContent=remote?'Online Compiler':'Live Preview';$('refreshBtn').textContent=remote?'پاک‌کردن خروجی':'↻ اجرای مجدد';$('runBtn').textContent=remote?'▶ اجرای '+labels[tab]:'▶ اجرای پیش‌نمایش';if(!remote)runPreview();else $('outputStatus').textContent='آماده اجرا';}
 async function getCompilers(){if(compilerList)return compilerList;const response=await fetch('https://wandbox.org/api/list.json',{cache:'no-store'});if(!response.ok)throw new Error('دریافت فهرست کامپایلرها ناموفق بود ('+response.status+')');compilerList=await response.json();return compilerList;}
 function normalizeLanguage(value){return String(value||'').toLowerCase().replace(/\s/g,'').replace(/sharp/g,'#');}
-function chooseCompiler(list,language){const wanted=normalizeLanguage(language);const aliases={python:['python','python3'],java:['java'],c:['c'],'c++':['c++','cpp'],'c#':['c#','csharp']};const accepted=aliases[wanted]||[wanted];const matches=list.filter(item=>accepted.includes(normalizeLanguage(item.language)));if(!matches.length)return null;matches.sort((a,b)=>{const unstable=/head|trunk|latest|experimental|snapshot/i;const ar=unstable.test((a.name||'')+' '+(a.version||'')+' '+(a['display-name']||''))?1:0;const br=unstable.test((b.name||'')+' '+(b.version||'')+' '+(b['display-name']||''))?1:0;if(ar!==br)return ar-br;return String(b.version||'').localeCompare(String(a.version||''),undefined,{numeric:true,sensitivity:'base'});});return matches[0];}
+function chooseCompiler(list,language){const wanted=normalizeLanguage(language);const aliases={python:['python','python3'],java:['java'],c:['c'],'c++':['c++','cpp']};const accepted=aliases[wanted]||[wanted];const matches=list.filter(item=>accepted.includes(normalizeLanguage(item.language)));if(!matches.length)return null;matches.sort((a,b)=>{const unstable=/head|trunk|latest|experimental|snapshot/i;const ar=unstable.test((a.name||'')+' '+(a.version||'')+' '+(a['display-name']||''))?1:0;const br=unstable.test((b.name||'')+' '+(b.version||'')+' '+(b['display-name']||''))?1:0;if(ar!==br)return ar-br;return String(b.version||'').localeCompare(String(a.version||''),undefined,{numeric:true,sensitivity:'base'});});return matches[0];}
 function responseText(data,keys){for(const key of keys){if(data&&data[key]!==undefined&&data[key]!==null&&String(data[key])!=='')return String(data[key]);}return '';}
 async function runRemote(){
  const tab=activeTab,language=remoteLang[tab],code=editors[tab].value;
