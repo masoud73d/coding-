@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101522">
-<title>استودیو کدنویسی | HTML CSS JS</title>
+<title>استودیو کدنویسی | چندزبانه</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
 :root{
@@ -59,6 +59,9 @@ kbd{background:#26334a;border:1px solid #3b4b68;border-radius:6px;padding:2px 6p
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:900px){.workspace{grid-template-columns:1fr}.editor-box{min-height:420px}textarea.code{height:370px}.preview-frame{height:490px}}
 @media(max-width:560px){.app{padding:13px}.topbar{align-items:flex-start;flex-direction:column}.brand h1{font-size:18px}.actions{width:100%}.actions .btn{flex:1}.panel-head{padding:0 12px}.bottom{grid-template-columns:1fr}.preview-frame{height:430px}.editor-box{min-height:390px}textarea.code{height:340px}.tabs{gap:3px;padding-right:8px}.tab{padding:9px 10px;font-size:11px}}
+
+.run-area{display:none;padding:14px}.run-area.active{display:block}.stdin-label,.output-label{display:block;color:var(--muted);font-size:12px;margin:0 0 8px}.stdin{width:100%;min-height:90px;resize:vertical;border:1px solid var(--line);border-radius:14px;background:#0b111d;color:#dce7ff;padding:12px;direction:ltr;text-align:left;font:13px/1.7 ui-monospace,monospace;outline:none}.output-box{margin-top:15px;border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#0b111d;min-height:330px}.output-head{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}.output-status{font-size:11px;color:var(--cyan)}.output{margin:0;padding:15px;min-height:280px;max-height:430px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left;color:#dce7ff;font:13px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace}.output.error{color:#ffaaa9}.compile-log{border-top:1px solid var(--line);padding:12px 15px;color:#ffc98a;white-space:pre-wrap;direction:ltr;text-align:left;font:12px/1.7 ui-monospace,monospace;display:none}.privacy-note{margin-top:12px;padding:11px 13px;border:1px solid rgba(131,169,255,.16);border-radius:13px;color:var(--muted);font-size:11px;line-height:1.9;background:rgba(131,169,255,.045)}
+@media(max-width:560px){.tabs{overflow-x:auto;scrollbar-width:thin}.tab{white-space:nowrap}.output-box{min-height:280px}.output{min-height:230px}}
 </style>
 </head>
 <body>
@@ -66,12 +69,12 @@ kbd{background:#26334a;border:1px solid #3b4b68;border-radius:6px;padding:2px 6p
   <header class="topbar">
     <div class="brand">
       <div class="logo">&lt;/&gt;</div>
-      <div><h1>استودیو کدنویسی</h1><p>محیط یکپارچه HTML · CSS · JavaScript</p></div>
+      <div><h1>استودیو کدنویسی</h1><p>محیط چندزبانه HTML · CSS · JavaScript · Python · C · C++ · C#</p></div>
     </div>
     <div class="actions">
       <button class="btn" id="resetBtn">بازنشانی کد</button>
       <button class="btn" id="copyBtn">کپی کدها</button>
-      <button class="btn primary" id="downloadBtn">ذخیره فایل HTML ↓</button>
+      <button class="btn" id="downloadBtn">ذخیره فایل ↓</button><button class="btn primary" id="runBtn">▶ اجرا</button>
     </div>
   </header>
 
@@ -87,6 +90,10 @@ kbd{background:#26334a;border:1px solid #3b4b68;border-radius:6px;padding:2px 6p
         <button class="tab active" data-tab="html"><span class="lang-dot" style="background:#ff9c6e"></span>HTML</button>
         <button class="tab" data-tab="css"><span class="lang-dot" style="background:#8aaaff"></span>CSS</button>
         <button class="tab" data-tab="js"><span class="lang-dot" style="background:#f4d36d"></span>JavaScript</button>
+        <button class="tab" data-tab="python"><span class="lang-dot" style="background:#6fc6e8"></span>Python</button>
+        <button class="tab" data-tab="c"><span class="lang-dot" style="background:#9daeff"></span>C</button>
+        <button class="tab" data-tab="cpp"><span class="lang-dot" style="background:#b7a0ff"></span>C++</button>
+        <button class="tab" data-tab="csharp"><span class="lang-dot" style="background:#a5d58b"></span>C#</button>
       </div>
       <div class="editor-wrap">
         <div class="editor-box">
@@ -94,6 +101,10 @@ kbd{background:#26334a;border:1px solid #3b4b68;border-radius:6px;padding:2px 6p
           <textarea id="htmlEditor" class="code active" spellcheck="false" aria-label="HTML code"></textarea>
           <textarea id="cssEditor" class="code" spellcheck="false" aria-label="CSS code"></textarea>
           <textarea id="jsEditor" class="code" spellcheck="false" aria-label="JavaScript code"></textarea>
+          <textarea id="pythonEditor" class="code" spellcheck="false" aria-label="Python code"></textarea>
+          <textarea id="cEditor" class="code" spellcheck="false" aria-label="C code"></textarea>
+          <textarea id="cppEditor" class="code" spellcheck="false" aria-label="C++ code"></textarea>
+          <textarea id="csharpEditor" class="code" spellcheck="false" aria-label="C sharp code"></textarea>
         </div>
       </div>
     </section>
@@ -105,7 +116,8 @@ kbd{background:#26334a;border:1px solid #3b4b68;border-radius:6px;padding:2px 6p
       </div>
       <div class="preview-wrap">
         <div class="preview-toolbar"><span>خروجی صفحه شما</span><span class="device-dots"><i></i><i></i><i></i></span></div>
-        <div class="preview-frame"><iframe id="preview" title="پیش‌نمایش زنده" sandbox="allow-scripts allow-forms allow-modals"></iframe></div>
+        <div class="preview-frame" id="previewArea"><iframe id="preview" title="پیش‌نمایش زنده" sandbox="allow-scripts allow-forms allow-modals"></iframe></div>
+        <div class="run-area" id="runArea"><label class="stdin-label" for="stdinInput">ورودی برنامه (در صورت نیاز)</label><textarea class="stdin" id="stdinInput" placeholder="ورودی برنامه را اینجا بنویسید..."></textarea><div class="output-box"><div class="output-head"><span>خروجی اجرای برنامه</span><span class="output-status" id="outputStatus">آماده اجرا</span></div><pre class="output" id="output">برای دیدن نتیجه، روی دکمه اجرا بزنید.</pre><pre class="compile-log" id="compileLog"></pre></div><div class="privacy-note">برای اجرای Python، C، C++ و C#، کد و ورودی شما به سرویس بیرونی Wandbox ارسال می‌شود تا در محیط ایزوله اجرا شود. کدهای HTML، CSS و JavaScript در همین صفحه اجرا می‌شوند. کدهای خصوصی یا محرمانه را در سرویس‌های آنلاین وارد نکنید.</div></div>
       </div>
     </section>
   </main>
@@ -117,113 +129,45 @@ kbd{background:#26334a;border:1px solid #3b4b68;border-radius:6px;padding:2px 6p
 <div class="toast" id="toast"></div>
 <script>
 const defaults = {
- html: `<main class="welcome">
-  <div class="badge">اولین پروژه شما</div>
-  <h1>سلام، دنیای وب! 👋</h1>
-  <p>اینجا می‌توانید ایده‌هایتان را به یک صفحه وب واقعی تبدیل کنید.</p>
-  <button id="helloBtn">شروع کنیم</button>
-  <div class="hint">HTML ساختار می‌دهد · CSS زیبایی می‌سازد · JavaScript تعامل ایجاد می‌کند</div>
-</main>`,
- css: `* { box-sizing: border-box; }
-body {
-  margin: 0;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  font-family: Tahoma, sans-serif;
-  background: linear-gradient(135deg, #eef3ff, #e8fbf8);
-  color: #17233c;
-  direction: rtl;
-  text-align: center;
-}
-.welcome {
-  width: min(90%, 560px);
-  padding: 48px 28px;
-  border-radius: 28px;
-  background: white;
-  box-shadow: 0 20px 60px #253c6820;
-}
-.badge {
-  display: inline-block;
-  padding: 7px 13px;
-  border-radius: 30px;
-  color: #4268c5;
-  background: #edf2ff;
-  font-size: 12px;
-}
-h1 { margin: 22px 0 12px; font-size: clamp(26px, 5vw, 38px); }
-p { color: #71809a; line-height: 2; }
-button {
-  border: 0;
-  border-radius: 14px;
-  padding: 13px 25px;
-  margin-top: 15px;
-  color: white;
-  background: #547de5;
-  font-size: 15px;
-  cursor: pointer;
-}
-.hint { margin-top: 28px; color: #99a4b8; font-size: 11px; line-height: 2; }`,
- js: `document.getElementById('helloBtn').addEventListener('click', () => {
-  alert('عالیه! حالا کدها را تغییر بده و نتیجه را ببین.');
-});`
+ html: '<main class="welcome"><div class="badge">اولین پروژه شما</div><h1>سلام، دنیای وب! 👋</h1><p>اینجا می‌توانید ایده‌هایتان را به یک صفحه وب واقعی تبدیل کنید.</p><button id="helloBtn">شروع کنیم</button><div class="hint">HTML ساختار می‌دهد · CSS زیبایی می‌سازد · JavaScript تعامل ایجاد می‌کند</div></main>',
+ css: '* { box-sizing:border-box; } body { margin:0; min-height:100vh; display:grid; place-items:center; font-family:Tahoma,sans-serif; background:linear-gradient(135deg,#eef3ff,#e8fbf8); color:#17233c; direction:rtl; text-align:center; } .welcome { width:min(90%,560px); padding:48px 28px; border-radius:28px; background:white; box-shadow:0 20px 60px #253c6820; } .badge { display:inline-block; padding:7px 13px; border-radius:30px; color:#4268c5; background:#edf2ff; font-size:12px; } h1 { margin:22px 0 12px; } p { color:#71809a; line-height:2; } button { border:0; border-radius:14px; padding:13px 25px; margin-top:15px; color:white; background:#547de5; font-size:15px; cursor:pointer; } .hint { margin-top:28px; color:#99a4b8; font-size:11px; line-height:2; }',
+ js: "document.getElementById('helloBtn').addEventListener('click', () => { alert('عالیه! حالا کدها را تغییر بده و نتیجه را ببین.'); });",
+ python: 'name = input("نام شما چیست؟ ")\\nprint(f"سلام {name}! به دنیای پایتون خوش آمدی.")',
+ c: '#include <stdio.h>\\n\\nint main(void) {\\n    printf("Hello from C!\\\\n");\\n    return 0;\\n}',
+ cpp: '#include <iostream>\\nusing namespace std;\\n\\nint main() {\\n    cout << "Hello from C++!" << endl;\\n    return 0;\\n}',
+ csharp: 'using System;\\n\\nclass Program {\\n    static void Main() {\\n        Console.WriteLine("Hello from C#!");\\n    }\\n}'
 };
-const editors = {html:document.getElementById('htmlEditor'),css:document.getElementById('cssEditor'),js:document.getElementById('jsEditor')};
-const names = {html:'index.html',css:'style.css',js:'script.js'};
-let activeTab='html', timer;
-function loadCode(){
-  for(const key of Object.keys(editors)){
-    editors[key].value=localStorage.getItem('webstudio_'+key) ?? defaults[key];
-  }
-}
-function buildDocument(){
-  const html=editors.html.value, css=editors.css.value, js=editors.js.value;
-  return `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>${css.replace(/<\/style/gi,'<\\/style')}</style></head><body>${html}<script>${js.replace(/<\/script/gi,'<\\/script')}<\/script></body></html>`;
-}
-function runPreview(){document.getElementById('preview').srcdoc=buildDocument();}
-function updateLineCount(){
-  const count=editors[activeTab].value.split('\n').length;
-  document.getElementById('lineCount').textContent=count.toLocaleString('fa-IR')+' خط';
-}
-function switchTab(tab){
-  activeTab=tab;
-  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
-  Object.entries(editors).forEach(([key,el])=>el.classList.toggle('active',key===tab));
-  document.getElementById('filename').textContent=names[tab];
-  updateLineCount();
-}
-function showToast(message){
-  const toast=document.getElementById('toast');toast.textContent=message;toast.classList.add('show');
-  clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),2100);
-}
+const editors = {
+ html:document.getElementById('htmlEditor'), css:document.getElementById('cssEditor'), js:document.getElementById('jsEditor'),
+ python:document.getElementById('pythonEditor'), c:document.getElementById('cEditor'), cpp:document.getElementById('cppEditor'), csharp:document.getElementById('csharpEditor')
+};
+const names={html:'index.html',css:'style.css',js:'script.js',python:'main.py',c:'main.c',cpp:'main.cpp',csharp:'Program.cs'};
+const labels={html:'HTML',css:'CSS',js:'JavaScript',python:'Python',c:'C',cpp:'C++',csharp:'C#'};
+const remoteLang={python:'Python',c:'C',cpp:'C++',csharp:'C#'};
+let activeTab='html',toastTimer,compilerList=null;
+const $=id=>document.getElementById(id);
+function loadCode(){Object.keys(editors).forEach(key=>{editors[key].value=localStorage.getItem('webstudio_'+key)??defaults[key].replace(/\\n/g,'\n');});}
+function buildDocument(){const html=editors.html.value,css=editors.css.value,js=editors.js.value;return '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>'+css.replace(/<\/style/gi,'<\\/style')+'</style></head><body>'+html+'<script>'+js.replace(/<\/script/gi,'<\\/script')+'<\/script></body></html>';}
+function runPreview(){$('preview').srcdoc=buildDocument();}
+function updateLineCount(){$('lineCount').textContent=editors[activeTab].value.split('\n').length.toLocaleString('fa-IR')+' خط';}
+function showToast(message){const t=$('toast');t.textContent=message;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2100);}
+function isRemote(tab){return Object.prototype.hasOwnProperty.call(remoteLang,tab);}
+function setStatus(message,busy){$('statusText').textContent=message;$('statusDot').style.background=busy?'#f4c66d':'#67e1b0';}
+function switchTab(tab){activeTab=tab;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));Object.entries(editors).forEach(([key,el])=>el.classList.toggle('active',key===tab));$('filename').textContent=names[tab];updateLineCount();const remote=isRemote(tab);$('previewArea').style.display=remote?'none':'block';$('runArea').classList.toggle('active',remote);$('resultTitle').textContent=remote?'خروجی اجرای برنامه':'پیش‌نمایش زنده';$('resultSubtitle').textContent=remote?'Online Compiler':'Live Preview';$('refreshBtn').textContent=remote?'پاک‌کردن خروجی':'↻ اجرای مجدد';$('runBtn').textContent=remote?'▶ اجرای '+labels[tab]:'▶ اجرای پیش‌نمایش';if(!remote)runPreview();else $('outputStatus').textContent='آماده اجرا';}
+async function getCompilers(){if(compilerList)return compilerList;const response=await fetch('https://wandbox.org/api/list.json',{cache:'no-store'});if(!response.ok)throw new Error('دریافت فهرست کامپایلرها ناموفق بود ('+response.status+')');compilerList=await response.json();return compilerList;}
+function normalizeLanguage(value){return String(value||'').toLowerCase().replace(/\s/g,'').replace(/sharp/g,'#');}
+function chooseCompiler(list,language){const wanted=normalizeLanguage(language);const aliases={python:['python'],c:['c'],'c++':['c++','cpp'],'c#':['c#','csharp']};const accepted=aliases[wanted]||[wanted];const matches=list.filter(item=>accepted.includes(normalizeLanguage(item.language)));if(!matches.length)return null;matches.sort((a,b)=>{const ah=/head|trunk|latest/i.test((a.name||'')+' '+(a.version||''))?1:0;const bh=/head|trunk|latest/i.test((b.name||'')+' '+(b.version||''))?1:0;return bh-ah;});return matches[0];}
+function responseText(data,keys){for(const key of keys){if(data&&data[key]!==undefined&&data[key]!==null&&String(data[key])!=='')return String(data[key]);}return '';}
+async function runRemote(){const tab=activeTab,language=remoteLang[tab],code=editors[tab].value;if(!code.trim()){showToast('ابتدا کد را وارد کنید');return;}$('runBtn').disabled=true;$('runBtn').textContent='در حال اجرا…';$('outputStatus').textContent='در حال اتصال و کامپایل…';$('output').classList.remove('error');$('output').textContent='درخواست به سرویس اجرا ارسال شد…';$('compileLog').style.display='none';setStatus('در حال اجرای '+language+'…',true);try{const list=await getCompilers(),compiler=chooseCompiler(list,language);if(!compiler)throw new Error('در حال حاضر کامپایلر '+language+' در سرویس اجرا پیدا نشد.');const response=await fetch('https://wandbox.org/api/compile.json',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({compiler:compiler.name,code:code,stdin:$('stdinInput').value})});if(!response.ok)throw new Error('سرویس اجرا پاسخ مناسبی نداد ('+response.status+'). کمی بعد دوباره امتحان کنید.');const data=await response.json();const stdout=responseText(data,['program_message','program_output']),stderr=responseText(data,['program_error']),compile=responseText(data,['compiler_message','compiler_output','compiler_error']),status=String(data.status??'');let output=stdout;if(stderr)output+=(output?'\n':'')+'[خطای زمان اجرا]\n'+stderr;if(!output)output=status==='0'?'برنامه با موفقیت اجرا شد، اما خروجی متنی ندارد.':'برنامه خروجی‌ای تولید نکرد.';$('output').textContent=output;$('output').classList.toggle('error',status!==''&&status!=='0');if(compile){$('compileLog').textContent=compile;$('compileLog').style.display='block';}$('outputStatus').textContent=status==='0'?'اجرا با موفقیت انجام شد':'پایان اجرا · کد وضعیت: '+status;setStatus(status==='0'?language+' با موفقیت اجرا شد':'اجرا پایان یافت؛ خروجی را بررسی کنید');}catch(error){$('output').textContent=error.message||'ارتباط با سرویس اجرا برقرار نشد.';$('output').classList.add('error');$('outputStatus').textContent='خطا در اجرا';setStatus('خطا در اتصال یا اجرای برنامه');}finally{$('runBtn').disabled=false;$('runBtn').textContent='▶ اجرای '+labels[activeTab];}}
+function runCurrent(){if(isRemote(activeTab))runRemote();else{runPreview();showToast('پیش‌نمایش به‌روزرسانی شد');setStatus('پیش‌نمایش آماده است');}}
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>switchTab(btn.dataset.tab)));
-Object.entries(editors).forEach(([key,el])=>{
-  el.addEventListener('input',()=>{
-    localStorage.setItem('webstudio_'+key,el.value);
-    updateLineCount();runPreview();
-  });
-  el.addEventListener('keydown',e=>{
-    if(e.key==='Tab'){e.preventDefault();const a=el.selectionStart,b=el.selectionEnd;el.setRangeText('  ',a,b,'end');el.dispatchEvent(new Event('input'));}
-    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runPreview();showToast('پیش‌نمایش به‌روزرسانی شد');}
-  });
-});
-document.getElementById('refreshBtn').addEventListener('click',()=>{runPreview();showToast('پیش‌نمایش اجرا شد');});
-document.getElementById('resetBtn').addEventListener('click',()=>{
-  if(!confirm('همه کدها به نمونه اولیه برگردند؟'))return;
-  for(const key of Object.keys(editors)){editors[key].value=defaults[key];localStorage.removeItem('webstudio_'+key);}
-  updateLineCount();runPreview();showToast('کدها بازنشانی شدند');
-});
-document.getElementById('copyBtn').addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText(buildDocument());showToast('کد کامل کپی شد');}
-  catch(e){showToast('کپی خودکار در این مرورگر در دسترس نیست');}
-});
-document.getElementById('downloadBtn').addEventListener('click',()=>{
-  const blob=new Blob([buildDocument()],{type:'text/html;charset=utf-8'});
-  const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='my-web-project.html';a.click();URL.revokeObjectURL(url);
-  showToast('فایل HTML آماده شد');
-});
-loadCode();updateLineCount();runPreview();
+Object.entries(editors).forEach(([key,el])=>{el.addEventListener('input',()=>{localStorage.setItem('webstudio_'+key,el.value);if(key===activeTab){updateLineCount();if(!isRemote(key))runPreview();}});el.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const a=el.selectionStart,b=el.selectionEnd;el.setRangeText('  ',a,b,'end');el.dispatchEvent(new Event('input'));}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runCurrent();}});});
+$('runBtn').addEventListener('click',runCurrent);
+$('refreshBtn').addEventListener('click',()=>{if(isRemote(activeTab)){$('output').textContent='برای اجرای دوباره، دکمه اجرا را بزنید.';$('compileLog').style.display='none';$('outputStatus').textContent='آماده اجرا';}else runCurrent();});
+$('resetBtn').addEventListener('click',()=>{if(!confirm('همه کدها به نمونه اولیه برگردند؟'))return;Object.keys(editors).forEach(key=>{editors[key].value=defaults[key].replace(/\\n/g,'\n');localStorage.removeItem('webstudio_'+key);});updateLineCount();if(isRemote(activeTab)){$('output').textContent='کد نمونه بازنشانی شد. برای اجرا دکمه اجرا را بزنید.';$('outputStatus').textContent='آماده اجرا';}else runPreview();showToast('کدها بازنشانی شدند');});
+$('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(editors[activeTab].value);showToast('کد '+labels[activeTab]+' کپی شد');}catch(e){showToast('کپی خودکار در این مرورگر در دسترس نیست');}});
+$('downloadBtn').addEventListener('click',()=>{const remote=isRemote(activeTab),content=remote?editors[activeTab].value:buildDocument(),filename=remote?names[activeTab]:'my-web-project.html',blob=new Blob([content],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('فایل '+filename+' ذخیره شد');});
+loadCode();updateLineCount();runPreview();switchTab('html');
 </script>
 </body>
 </html>
