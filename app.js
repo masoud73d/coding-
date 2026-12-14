@@ -41,7 +41,7 @@ async function runRemote(){
   if(!compiler)throw new Error('کامپایلر '+language+' در فهرست سرویس پیدا نشد.');
   const response=await fetch('https://wandbox.org/api/compile.json',{
    method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-   cache:'no-store',body:JSON.stringify({compiler:compiler.name,code:code,stdin:$('stdinInput').value})
+   cache:'no-store',body:JSON.stringify({compiler:compiler.name,code:tab==='java'?code.replace(/(^|\\n)\\s*public\\s+(?=(?:(?:abstract|final|sealed)\\s+)?(?:class|interface|enum|record)\\s+)/g,'$1'):code,stdin:$('stdinInput').value})
   });
   const raw=await response.text();
   if(!response.ok)throw new Error('سرویس اجرا پاسخ '+response.status+' داد: '+raw.slice(0,700));
