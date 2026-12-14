@@ -29,7 +29,7 @@ button{cursor:pointer}
 .btn.icon{width:42px;padding:9px}
 .status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin:0 3px 15px}
 .dot{width:8px;height:8px;border-radius:50%;background:#67e1b0;box-shadow:0 0 12px #67e1b080}
-.workspace{display:grid;width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:17px;align-items:stretch;min-width:0}.workspace>.panel{min-width:0;width:100%}.workspace.remote-mode{grid-template-columns:minmax(0,1fr)}.workspace.remote-mode>.panel:nth-child(2){display:none}
+.workspace{display:grid;width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:17px;align-items:stretch;min-width:0}.workspace>.panel{min-width:0;width:100%}.workspace.remote-mode{grid-template-columns:minmax(0,1fr)}.workspace.remote-mode>.panel:nth-child(2){display:block}
 .panel{background:linear-gradient(160deg,rgba(25,34,53,.96),rgba(15,22,35,.96));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;min-width:0}
 .panel-head{height:61px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px}
 .panel-title{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
@@ -91,6 +91,7 @@ kbd{background:#26334a;border:1px solid #3b4b68;border-radius:6px;padding:2px 6p
         <button class="tab" data-tab="css"><span class="lang-dot" style="background:#8aaaff"></span>CSS</button>
         <button class="tab" data-tab="js"><span class="lang-dot" style="background:#f4d36d"></span>JavaScript</button>
         <button class="tab" data-tab="python"><span class="lang-dot" style="background:#6fc6e8"></span>Python</button>
+        <button class="tab" data-tab="java"><span class="lang-dot" style="background:#e58b55"></span>Java</button>
         <button class="tab" data-tab="c"><span class="lang-dot" style="background:#9daeff"></span>C</button>
         <button class="tab" data-tab="cpp"><span class="lang-dot" style="background:#b7a0ff"></span>C++</button>
         <button class="tab" data-tab="csharp"><span class="lang-dot" style="background:#a5d58b"></span>C#</button>
@@ -102,6 +103,7 @@ kbd{background:#26334a;border:1px solid #3b4b68;border-radius:6px;padding:2px 6p
           <textarea id="cssEditor" class="code" spellcheck="false" aria-label="CSS code"></textarea>
           <textarea id="jsEditor" class="code" spellcheck="false" aria-label="JavaScript code"></textarea>
           <textarea id="pythonEditor" class="code" spellcheck="false" aria-label="Python code"></textarea>
+          <textarea id="javaEditor" class="code" spellcheck="false" aria-label="Java code"></textarea>
           <textarea id="cEditor" class="code" spellcheck="false" aria-label="C code"></textarea>
           <textarea id="cppEditor" class="code" spellcheck="false" aria-label="C++ code"></textarea>
           <textarea id="csharpEditor" class="code" spellcheck="false" aria-label="C sharp code"></textarea>
@@ -117,7 +119,7 @@ kbd{background:#26334a;border:1px solid #3b4b68;border-radius:6px;padding:2px 6p
       <div class="preview-wrap" id="previewArea">
         <div class="preview-toolbar"><span>خروجی صفحه شما</span><span class="device-dots"><i></i><i></i><i></i></span></div>
         <div class="preview-frame"><iframe id="preview" title="پیش‌نمایش زنده" sandbox="allow-scripts allow-forms allow-modals"></iframe></div>
-        <div class="run-area" id="runArea"><label class="stdin-label" for="stdinInput">ورودی برنامه (در صورت نیاز)</label><textarea class="stdin" id="stdinInput" placeholder="ورودی برنامه را اینجا بنویسید..."></textarea><div class="output-box"><div class="output-head"><span>خروجی اجرای برنامه</span><span class="output-status" id="outputStatus">آماده اجرا</span></div><pre class="output" id="output">برای دیدن نتیجه، روی دکمه اجرا بزنید.</pre><pre class="compile-log" id="compileLog"></pre></div><div class="privacy-note">برای اجرای Python، C، C++ و C#، کد و ورودی شما به سرویس بیرونی Wandbox ارسال می‌شود تا در محیط ایزوله اجرا شود. کدهای HTML، CSS و JavaScript در همین صفحه اجرا می‌شوند. کدهای خصوصی یا محرمانه را در سرویس‌های آنلاین وارد نکنید.</div></div>
+        <div class="run-area" id="runArea"><label class="stdin-label" for="stdinInput">ورودی برنامه (در صورت نیاز)</label><textarea class="stdin" id="stdinInput" placeholder="ورودی برنامه را اینجا بنویسید..."></textarea><div class="output-box"><div class="output-head"><span>خروجی اجرای برنامه</span><span class="output-status" id="outputStatus">آماده اجرا</span></div><pre class="output" id="output">برای دیدن نتیجه، روی دکمه اجرا بزنید.</pre><pre class="compile-log" id="compileLog"></pre></div><div class="privacy-note">برای اجرای Python، Java، C، C++ و C#، کد و ورودی شما به سرویس بیرونی Wandbox ارسال می‌شود تا در محیط ایزوله اجرا شود. کدهای HTML، CSS و JavaScript در همین صفحه اجرا می‌شوند. کدهای خصوصی یا محرمانه را در سرویس‌های آنلاین وارد نکنید.</div></div>
       </div>
     </section>
   </main>
